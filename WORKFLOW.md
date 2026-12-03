@@ -12,19 +12,23 @@ At the start of a task, the primary agent automatically selects the appropriate 
 Once a GitHub issue is identified or created, follow this workflow:
 
 1. **Preparation**:
-   - Start in `main` branch and pull latest changes: `git pull origin main`.
+   - Follow the `git-workflow` skill (`.agents/common-agent-instructions/skills/git-workflow/SKILL.md`):
+     - Verify a clean working tree (`git status --short --branch`); if dirty with unrelated changes, stop and ask the user before switching branches.
+     - Fetch remote refs and fast-forward `main`: `git fetch origin --prune && git checkout main && git pull --ff-only origin main`.
    - Verify GitHub authentication: `gh auth status` (Note: `gh` CLI commands require network access; bypass sandbox isolation if running in a restricted sandbox).
    - Read issue details: `gh issue view <id> --json title,body`.
 2. **Branching**:
-   - Create and check out a dedicated development branch following the pattern: `gh-issue/<id>` (e.g., `gh-issue/39`), branched off `main`.
+   - Create and check out a dedicated development branch off updated `main` following the pattern `<type>/<description>-<id>` (e.g., `feat/git-workflow-14`, `fix/ble-reconnect-87`).
    - For security or dependency alerts, use `sec-<ids>-...` or `dep-<ids>-...`.
+   - Never commit directly to `main`.
 3. **Submodule Updates on Development Branch**:
-   - **Check for Latest Guidelines**: Immediately after checking out the development branch, pull the latest `main` branch for all submodules under `.agents/`. Do not rely on plain `git submodule update` (which only checks out the old pinned commit) or `git submodule update --remote` (which creates a detached HEAD):
+   - Follow the `submodule-workflow` skill (`.agents/common-agent-instructions/skills/submodule-workflow/SKILL.md`):
+   - **Check for Latest Guidelines**: Immediately after checking out the development branch, pull the latest `main` branch for all submodules under `.agents/` using `--ff-only`. Do not rely on plain `git submodule update` (which only checks out the old pinned commit) or `git submodule update --remote` (which creates a detached HEAD):
      ```bash
-     git -C .agents/common-agent-instructions checkout main && git -C .agents/common-agent-instructions pull origin main
+     git -C .agents/common-agent-instructions checkout main && git -C .agents/common-agent-instructions pull --ff-only origin main
      ```
      (Repeat for any other submodules under `.agents/`, e.g., `php-agent-instructions`, `node-agent-instructions`, `diagram-agent-instructions`.)
-   - **Commit Updated Submodule Pointers**: Check `git status`. If any submodule pointer has changed (`modified: .agents/...`), immediately stage and commit the updated submodule pointer(s) in a separate commit on the current feature branch:
+   - **Commit Updated Submodule Pointers**: Check `git status`. If any submodule pointer has changed (`modified: .agents/...`), immediately stage and commit the updated submodule pointer(s) in a separate commit on the current feature branch (referencing the upstream `common-agent-instructions` issue when applicable):
      ```bash
      git add .agents/
      git commit -m "chore(agents): update .agents submodule pointers (#<id>)"
