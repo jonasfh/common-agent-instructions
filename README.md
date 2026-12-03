@@ -14,6 +14,8 @@ This repository serves as a centralized, technology-agnostic knowledge base of d
 
 ## Progressive Skills (`skills/`)
 Task-specific checklists live in `skills/<name>/SKILL.md` (registered in `skills.json`) so specialist agents only load what they need:
+- **`git-workflow`** ([`skills/git-workflow/SKILL.md`](file:///./skills/git-workflow/SKILL.md)): Safe git startup, clean working tree check, `--ff-only` `main` sync, branch creation (`<type>/<description>-<id>`), and push/commit guardrails.
+- **`submodule-workflow`** ([`skills/submodule-workflow/SKILL.md`](file:///./skills/submodule-workflow/SKILL.md)): Standard workflow for updating `.agents/` instruction submodules and referencing upstream `common-agent-instructions` issues.
 - **`conventional-commits`** ([`skills/conventional-commits/SKILL.md`](file:///./skills/conventional-commits/SKILL.md)): Conventional Commits v1.0.0 checklist, SemVer mapping, and zero-dependency commit/PR validator (`scripts/validate_commit.py`).
 - **`issue-breakdown`** ([`skills/issue-breakdown/SKILL.md`](file:///./skills/issue-breakdown/SKILL.md)): Decomposing a GitHub issue into independent, non-overlapping worker slices.
 - **`independent-verification`** ([`skills/independent-verification/SKILL.md`](file:///./skills/independent-verification/SKILL.md)): Running and reporting tests/linters independently of the author.
