@@ -6,15 +6,22 @@ This document defines portable, role-based contracts for scaling from a single A
 ---
 
 ## Automatic Complexity Triage (AI Responsibility)
-The primary agent (or Coordinator) is responsible for assessing task complexity **automatically** at the start of every task—the developer should not have to micromanage team size:
+The primary agent (or Coordinator) is responsible for assessing task complexity **automatically and visibly** before writing code—the developer should not have to micromanage team size.
 
-| Level | Criteria | Execution Mode |
+### Mandatory Triage Declaration & Hard Thresholds
+Before starting implementation on any non-trivial task (and in a dedicated `## Complexity Triage & Roles` section of `/plan`), the primary agent **MUST** explicitly state:
+> `Triage: Level <1|2|3> — <reason> — Roles: <assigned roles/subagents>`
+
+Use these objective thresholds (if any criterion for a higher level matches, choose the higher level):
+
+| Level | Objective Criteria | Mandatory Execution & Roles |
 | --- | --- | --- |
-| **Level 1: Single Agent** | Small, well-scoped task (1–2 files, clear fix, single domain) | Execute directly on the feature branch (Fast Path). |
-| **Level 2: Coordinator + Subagents** | Medium task (multiple files, needs codebase exploration or independent test verification) | Primary agent acts as Coordinator; delegates read-only exploration (`Researcher`) and/or final checks (`Verifier`). |
-| **Level 3: Multi-Agent Team** | Large task (parallel domains such as backend + frontend, multi-module refactor, or broad test + doc updates) | Coordinator produces `/plan`, **waits for user approval**, then spawns parallel `Implementer` workers in isolated workspaces (`git worktree` / `share`) followed by an independent `Verifier`. |
+| **Level 1: Single Agent** | 1–2 files within a **single** module/repo; no new API contracts, DB migrations, or notification templates. | Execute directly on the feature branch (Fast Path). |
+| **Level 2: Coordinator + Subagents** | **≥ 3 files**, OR new API endpoint / DB migration / notification template / cross-module change within one repo. | Primary agent acts as Coordinator; delegates broad exploration (`Researcher`) and **MUST** run an independent `Verifier` subagent (`invoke_subagent`) before `gh pr create`. |
+| **Level 3: Multi-Agent Team** | **≥ 2 independent domains or repositories** (e.g., backend + frontend UI, or 2+ sibling repos). | Coordinator produces `/plan` (including `## Complexity Triage & Roles`), **waits once for user approval**, spawns parallel `Implementer` workers in isolated workspaces (`git worktree` / `workspace: "share"` / `/teamwork`), and **MUST** run an independent `Verifier` subagent before `gh pr create`. |
 
-> **Antigravity Note:** If the user has not invoked `/teamwork` on a Level 3 task, the Coordinator should recommend `/teamwork` during `/plan` (or use `invoke_subagent` with `Workspace: "share"` / `"branch"` when appropriate).
+> **Hard Gate:** On Level 2 and Level 3 tasks, the Coordinator **MUST NOT** run `gh pr create` until a separate `Verifier` subagent (that did not author the implementation) has verified lint, tests, and docs on the integrated branch.
+> **Antigravity Note:** If the user has not invoked `/teamwork` on a Level 3 task, the Coordinator should recommend `/teamwork` during `/plan` or use `invoke_subagent` with `Workspace: "share"` / `"branch"`.
 
 ---
 
