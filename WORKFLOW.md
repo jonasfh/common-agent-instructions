@@ -5,9 +5,9 @@
 All changes made to a project MUST be based on an associated GitHub issue or direct Code Scanning / Dependabot alert IDs. If a task or instruction is given without an associated issue, create a GitHub issue containing the details of the work to be done (`gh issue create`) before starting.
 
 ### Complexity Triage & Execution Paths
-At the start of a task, the primary agent automatically selects the appropriate execution path based on [ROLES.md](file:///./ROLES.md):
-- **Single-Agent Fast Path (Level 1):** Small, well-scoped tasks (1–2 files, single domain). Executed directly by one agent.
-- **Multi-Agent Path (Level 2 / Level 3):** Medium or large tasks spanning multiple modules, requiring broad exploration, parallel implementation, or independent verification.
+At the start of a task (and in `/plan`), the primary agent **MUST** perform complexity triage per [ROLES.md](file:///./ROLES.md) and **explicitly state** `Triage: Level <1|2|3> — <reason> — Roles: <roles>` before editing files:
+- **Single-Agent Fast Path (Level 1):** 1–2 files in a single module/repo, no new API/DB/template contracts. Executed directly by one agent.
+- **Multi-Agent Path (Level 2 / Level 3):** ≥ 3 files or new API/DB/template contracts (Level 2), or ≥ 2 independent domains/repositories (Level 3). Requires `/plan` approval, delegated roles, and a **mandatory independent `Verifier` subagent** before `gh pr create`.
 
 Once a GitHub issue is identified or created, follow this workflow:
 
