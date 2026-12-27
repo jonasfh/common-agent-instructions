@@ -23,27 +23,32 @@ git branch --show-current
   - **Stop and ask the user** whether to commit them to the current branch, stash them, or discard them.
   - Never silently discard changes (`git reset --hard` / `git checkout --`) and never carry unrelated dirty changes onto a new feature branch.
 
-## 2. Fetch & Fast-Forward `main`
+## 2. Fetch & Keep `main` Clean
 
-Always refresh remote refs and update local `main` using `--ff-only`:
+Keep the root checkout on `main` as a clean base (do not check out feature branches directly in the root checkout when parallel sessions may run):
 
 ```bash
 git fetch origin --prune
-git checkout main
-git pull --ff-only origin main
+git pull --ff-only origin main   # when in the root checkout on main
 ```
 
 - If `git pull --ff-only origin main` fails because local `main` has diverged, **stop and report** to the user rather than creating a merge commit or force-resetting.
 - If the repository uses `master` instead of `main`, substitute `master`.
 
-## 3. Create a Feature Branch
+## 3. Create an Isolated Worktree & Feature Branch
 
-Branch off the updated `main` using `<type>/<description>-<issue-nr>`:
+Create a dedicated worktree under `.worktrees/<sanitized-branch>` (replacing `/` with `-`) off `origin/main` using `<type>/<description>-<issue-nr>`:
 
 ```bash
-git checkout -b <type>/<description>-<issue-nr>
+# Preferred when ./dev wt is available:
+./dev wt new <type>/<description>-<issue-nr> origin/main
+
+# Or with plain git (and submodules if present):
+git worktree add -b <type>/<description>-<issue-nr> .worktrees/<sanitized-branch> origin/main
+git -C .worktrees/<sanitized-branch> submodule update --init --recursive
 ```
 
+- If the session is already running inside a task worktree, stay in that worktree.
 - **Examples**: `feat/git-workflow-14`, `fix/ble-reconnect-87`, `docs/readme-links-21`.
 - **Security / Dependabot alerts**: `sec-<ids>-<short-desc>` or `dep-<ids>-<short-desc>`.
 - **Fallback (no issue ID)**: `<type>/<description>` (only when a repository explicitly does not track work via issues).

@@ -16,8 +16,8 @@ Use these objective thresholds (if any criterion for a higher level matches, cho
 
 | Level | Objective Criteria | Mandatory Execution & Roles |
 | --- | --- | --- |
-| **Level 1: Single Agent** | 1–2 files within a **single** module/repo; no new API contracts, DB migrations, or notification templates. | Execute directly on the feature branch (Fast Path). |
-| **Level 2: Coordinator + Subagents** | **≥ 3 files**, OR new API endpoint / DB migration / notification template / cross-module change within one repo. | Primary agent acts as Coordinator; delegates broad exploration (`Researcher`) and **MUST** run an independent `Verifier` subagent (`invoke_subagent`) before `gh pr create`. |
+| **Level 1: Single Agent** | 1–2 files within a **single** module/repo; no new API contracts, DB migrations, or notification templates. | Execute directly in an isolated feature worktree (`.worktrees/<sanitized-branch>`) (Fast Path). |
+| **Level 2: Coordinator + Subagents** | **≥ 3 files**, OR new API endpoint / DB migration / notification template / cross-module change within one repo. | Primary agent acts as Coordinator in a feature worktree; delegates broad exploration (`Researcher`) and **MUST** run an independent `Verifier` subagent (`invoke_subagent`) before `gh pr create`. |
 | **Level 3: Multi-Agent Team** | **≥ 2 independent domains or repositories** (e.g., backend + frontend UI, or 2+ sibling repos). | Coordinator produces `/plan` (including `## Complexity Triage & Roles`), **waits once for user approval**, spawns parallel `Implementer` workers in isolated workspaces (`git worktree` / `workspace: "share"` / `/teamwork`), and **MUST** run an independent `Verifier` subagent before `gh pr create`. |
 
 > **Hard Gate:** On Level 2 and Level 3 tasks, the Coordinator **MUST NOT** run `gh pr create` until a separate `Verifier` subagent (that did not author the implementation) has verified lint, tests, and docs on the integrated branch.
