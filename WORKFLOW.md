@@ -11,14 +11,17 @@ At the start of a task (and in `/plan`), the primary agent **MUST** perform comp
 
 Once a GitHub issue is identified or created, follow this workflow:
 
-1. **Preparation**:
+1. **Preparation & Worktree Isolation**:
    - Follow the `git-workflow` skill (`.agents/common-agent-instructions/skills/git-workflow/SKILL.md`):
-     - Verify a clean working tree (`git status --short --branch`); if dirty with unrelated changes, stop and ask the user before switching branches.
-     - Fetch remote refs and fast-forward `main`: `git fetch origin --prune && git checkout main && git pull --ff-only origin main`.
+     - Keep the root checkout on `main` as a clean base; do **not** check out feature branches directly in the root checkout when parallel agent sessions may run.
+     - Fetch remote refs (`git fetch origin --prune`) and fast-forward `main` in the root checkout if clean (`git pull --ff-only origin main`).
    - Verify GitHub authentication: `gh auth status` (Note: `gh` CLI commands require network access; bypass sandbox isolation if running in a restricted sandbox).
    - Read issue details: `gh issue view <id> --json title,body`.
-2. **Branching**:
-   - Create and check out a dedicated development branch off updated `main` following the pattern `<type>/<description>-<id>` (e.g., `feat/git-workflow-14`, `fix/ble-reconnect-87`).
+2. **Branching (Isolated Worktree)**:
+   - Create a dedicated development branch off `origin/main` inside an isolated worktree under `.worktrees/<sanitized-branch>` (replacing `/` with `-`), following the pattern `<type>/<description>-<id>` (e.g., `feat/git-workflow-14`, `fix/ble-reconnect-87`):
+     - If `./dev wt` is available: `./dev wt new <type>/<description>-<id> origin/main`
+     - Otherwise: `git worktree add -b <type>/<description>-<id> .worktrees/<sanitized-branch> origin/main && git -C .worktrees/<sanitized-branch> submodule update --init --recursive`
+   - If the session is already running inside a dedicated worktree for the task, stay in that worktree.
    - For security or dependency alerts, use `sec-<ids>-...` or `dep-<ids>-...`.
    - Never commit directly to `main`.
 3. **Submodule Updates on Development Branch**:
@@ -62,9 +65,10 @@ Once a GitHub issue is identified or created, follow this workflow:
    - **Stop and Return Prompt**: Once implementation is complete, changes committed and pushed, and the PR is created, the AI agent MUST STOP immediately and return the prompt to the user.
    - **Do NOT Wait for Workflows**: Do NOT wait for PR validation workflows, CI checks, or background pipelines to complete.
    - **Do NOT Merge Automatically**: The agent must NEVER merge the PR automatically.
-9. **Merging Pull Requests**:
+9. **Merging Pull Requests & Worktree Cleanup**:
    - Only proceed with merging after receiving explicit user instruction to do so.
    - Merge method: ALWAYS use **Rebase and merge** (`gh pr merge <id> --rebase --delete-branch`) as the default strategy. If rebasing issues or conflicts arise, use a standard **merge commit** (`gh pr merge <id> --merge --delete-branch`). Do NOT use squash and merge (`--squash`) unless explicitly instructed or required for a specific reason.
+   - Clean up the task's worktree after merge (`./dev wt rm <branch>` or `git worktree remove .worktrees/<sanitized-branch>`).
 
 ## Development Environment & Devcontainers
 
