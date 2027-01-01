@@ -63,7 +63,9 @@ class TestValidateCommit(unittest.TestCase):
 
         # Footer Closes #12 satisfies require_issue
         self.assertEqual(
-            validate_commit.validate_message("feat(ble): add rtc sync\n\nCloses #12", require_issue=True),
+            validate_commit.validate_message(
+                "feat(ble): add rtc sync\n\nCloses #12", require_issue=True
+            ),
             [],
         )
 

@@ -23,9 +23,7 @@ ALLOWED_TYPES = (
     "revert",
 )
 
-HEADER_PATTERN = re.compile(
-    rf"^({'|'.join(ALLOWED_TYPES)})(\([a-z0-9._/-]+\))?!?:\s(?![A-Z]).+$"
-)
+HEADER_PATTERN = re.compile(rf"^({'|'.join(ALLOWED_TYPES)})(\([a-z0-9._/-]+\))?!?:\s(?![A-Z]).+$")
 
 ISSUE_REF_PATTERN = re.compile(
     r"(\((?:[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#\d+\)"
@@ -119,7 +117,9 @@ def validate_git_range(
 
 def main() -> int:
     """CLI entrypoint."""
-    parser = argparse.ArgumentParser(description="Validate Conventional Commits messages and PR titles.")
+    parser = argparse.ArgumentParser(
+        description="Validate Conventional Commits messages and PR titles."
+    )
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--message", "-m", type=str, help="Commit message or PR title to validate.")
     group.add_argument("--file", "-f", type=Path, help="Path to file containing commit message.")
